@@ -1,0 +1,509 @@
+{
+ "goes": {
+  "name": "GOES",
+  "text": "NOAA's Geostationary Operational Environmental Satellites. GOES-8 to GOES-19 carry the X-ray Sensor (XRS) this app plots. \"G16\" in the flare list means the event was measured by GOES-16. The app uses whichever satellite was NOAA's primary at the time.",
+  "wiki": "Geostationary Operational Environmental Satellite",
+  "source": {
+   "name": "NOAA NCEI · GOES-R space weather data",
+   "url": "https://www.ncei.noaa.gov/products/satellite/goes-r"
+  }
+ },
+ "xrs": {
+  "name": "XRS (X-Ray Sensor)",
+  "text": "Two-channel solar X-ray photometer on GOES. Measures the Sun's total X-ray brightness every second; the app uses NOAA's science-quality 1-minute averages.",
+  "wiki": "X-ray",
+  "source": {
+   "name": "NOAA NCEI · GOES XRS science data",
+   "url": "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/"
+  }
+ },
+ "xrsb": {
+  "name": "XRS-B, 1–8 Å",
+  "text": "The 'long' X-ray channel (0.1–0.8 nm). It defines the flare class: the peak 1–8 Å flux sets A/B/C/M/X.",
+  "wiki": "Solar flare",
+  "source": {
+   "name": "NOAA SWPC · GOES X-ray flux",
+   "url": "https://www.swpc.noaa.gov/products/goes-x-ray-flux"
+  }
+ },
+ "xrsa": {
+  "name": "XRS-A, 0.5–4 Å",
+  "text": "The 'short', harder X-ray channel (0.05–0.4 nm). Rises sharply in hotter flares.",
+  "wiki": "X-ray",
+  "source": {
+   "name": "NOAA SWPC · GOES X-ray flux",
+   "url": "https://www.swpc.noaa.gov/products/goes-x-ray-flux"
+  }
+ },
+ "flux": {
+  "name": "X-ray flux (W/m²)",
+  "text": "Power per square metre arriving at Earth in that wavelength band (irradiance). The quiet Sun is ~10⁻⁷ W/m²; an X1 flare peaks at 10⁻⁴ W/m².",
+  "wiki": "Irradiance",
+  "source": {
+   "name": "NOAA SWPC · GOES X-ray flux",
+   "url": "https://www.swpc.noaa.gov/products/goes-x-ray-flux"
+  }
+ },
+ "angstrom": {
+  "name": "Ångström (Å)",
+  "text": "Unit of length: 10⁻¹⁰ m = 0.1 nm. 1–8 Å is the soft X-ray band.",
+  "wiki": "Angstrom",
+  "source": null
+ },
+ "flareclass": {
+  "name": "Flare class (A, B, C, M, X)",
+  "text": "Logarithmic scale from the peak 1–8 Å flux: A < 10⁻⁷, B 10⁻⁷, C 10⁻⁶, M 10⁻⁵, X ≥ 10⁻⁴ W/m². The number multiplies it: M5 = 5×10⁻⁵, X8.7 = 8.7×10⁻⁴ W/m².",
+  "wiki": "Solar flare",
+  "source": {
+   "name": "NOAA SWPC · GOES X-ray flux",
+   "url": "https://www.swpc.noaa.gov/products/goes-x-ray-flux"
+  }
+ },
+ "flare": {
+  "name": "Solar flare",
+  "text": "A sudden release of magnetic energy in the Sun's atmosphere that brightens across the spectrum, especially X-rays. Times in the list are begin / peak / end as seen by GOES at Earth.",
+  "wiki": "Solar flare",
+  "source": {
+   "name": "NOAA SWPC · Warehouse (event lists, FTP)",
+   "url": "ftp://ftp.swpc.noaa.gov/pub/warehouse/"
+  }
+ },
+ "eventlist": {
+  "name": "SWPC edited event list",
+  "text": "NOAA's daily reports of solar events (flares, radio bursts …) as originally published. The app reads the X-ray flares (XRA) from them; values are preliminary.",
+  "wiki": "Solar flare",
+  "source": {
+   "name": "NOAA SWPC · Warehouse (event lists, FTP)",
+   "url": "ftp://ftp.swpc.noaa.gov/pub/warehouse/"
+  }
+ },
+ "ar": {
+  "name": "Active region (AR)",
+  "text": "A magnetically complex area of the Sun, usually with sunspots, numbered by NOAA (e.g. AR 13664). Most big flares and CMEs come from them.",
+  "wiki": "Active region",
+  "source": {
+   "name": "NOAA SWPC · Solar region summary",
+   "url": "https://www.swpc.noaa.gov/products/solar-region-summary"
+  }
+ },
+ "utc": {
+  "name": "UTC",
+  "text": "Coordinated Universal Time. All times in this app are UTC, as used by every space-weather data set.",
+  "wiki": "Coordinated Universal Time",
+  "source": null
+ },
+ "intflux": {
+  "name": "Integrated flux (J/m²)",
+  "text": "The 1–8 Å energy that arrived per square metre over the whole flare (flux added up over time), from SWPC's event list.",
+  "wiki": "Radiant exposure",
+  "source": {
+   "name": "NOAA SWPC · Warehouse (event lists, FTP)",
+   "url": "ftp://ftp.swpc.noaa.gov/pub/warehouse/"
+  }
+ },
+ "resolution": {
+  "name": "Highest value per point",
+  "text": "A long period holds more 1-minute readings than a screen can show, so each point on the chart is the highest value in its slice of time. Flare peaks are never averaged away. Zoom in to see the 1-minute data.",
+  "wiki": null,
+  "source": null
+ },
+ "f107": {
+  "name": "F10.7 radio flux (sfu)",
+  "text": "The Sun's radio brightness at 10.7 cm wavelength, measured daily in Canada since 1947. A standard proxy for solar activity. 1 sfu = 10⁻²² W m⁻² Hz⁻¹.",
+  "wiki": "Solar flux unit",
+  "source": {
+   "name": "NRCan · 10.7 cm solar radio flux",
+   "url": "https://www.spaceweather.gc.ca/forecast-prevision/solar-solaire/solarflux/sx-en.php"
+  }
+ },
+ "ssn": {
+  "name": "Sunspot number",
+  "text": "Daily count of sunspots and sunspot groups (Wolf number), the oldest solar-activity index.",
+  "wiki": "Sunspot number",
+  "source": {
+   "name": "SILSO (Royal Observatory of Belgium) · sunspot number",
+   "url": "https://www.sidc.be/SILSO/"
+  }
+ },
+ "au": {
+  "name": "Astronomical unit (AU)",
+  "text": "The mean Sun–Earth distance, 149.6 million km. Earth's actual distance varies from 0.983 AU (early January) to 1.017 AU (early July), which changes the light travel time.",
+  "wiki": "Astronomical unit",
+  "source": null
+ },
+ "lighttime": {
+  "name": "Light travel time",
+  "text": "X-rays travel at the speed of light: 499 s per AU, so 490–507 s depending on the date. GOES timestamps are when the light arrived; the flare happened ~8.3 minutes earlier.",
+  "wiki": "Astronomical unit",
+  "source": null
+ },
+ "peakpower": {
+  "name": "Peak power hitting Earth",
+  "text": "Peak 1–8 Å flux × Earth's cross-section (πR⊕², 1.28×10¹⁴ m²). The energy that actually reached our planet in that band.",
+  "wiki": "Irradiance",
+  "source": {
+   "name": "NOAA SWPC · GOES X-ray flux",
+   "url": "https://www.swpc.noaa.gov/products/goes-x-ray-flux"
+  }
+ },
+ "tnt": {
+  "name": "kt TNT",
+  "text": "Energy expressed as kilotons of TNT: 1 kt = 4.184×10¹² J. The X-ray energy is absorbed 60–100 km up, not at the ground.",
+  "wiki": "TNT equivalent",
+  "source": null
+ },
+ "joule": {
+  "name": "Joule (J)",
+  "text": "SI unit of energy. 1 W for 1 s.",
+  "wiki": "Joule",
+  "source": null
+ },
+ "fraction": {
+  "name": "Fraction that hits Earth",
+  "text": "If a flare shines equally in all directions, Earth catches only its cross-section divided by a sphere 1 AU in radius: πR⊕² / 4πr² ≈ 4.5×10⁻¹⁰.",
+  "wiki": "Inverse-square law",
+  "source": null
+ },
+ "rscale": {
+  "name": "R-scale (radio blackout)",
+  "text": "NOAA's radio-blackout scale from the peak X-ray class: R1 Minor (M1), R2 Moderate (M5), R3 Strong (X1), R4 Severe (X10), R5 Extreme (X20). HF radio fades on the sunlit side of Earth.",
+  "wiki": "Sudden ionospheric disturbance",
+  "source": {
+   "name": "NOAA SWPC · Space weather scales (R, S, G)",
+   "url": "https://www.swpc.noaa.gov/noaa-scales-explanation"
+  }
+ },
+ "gscale": {
+  "name": "G-scale (geomagnetic storm)",
+  "text": "NOAA's storm scale from Kp: G1 Minor (Kp 5), G2 Moderate (6), G3 Strong (7), G4 Severe (8), G5 Extreme (9).",
+  "wiki": "Geomagnetic storm",
+  "source": {
+   "name": "NOAA SWPC · Space weather scales (R, S, G)",
+   "url": "https://www.swpc.noaa.gov/noaa-scales-explanation"
+  }
+ },
+ "sscale": {
+  "name": "S-scale (radiation storm)",
+  "text": "NOAA's solar-radiation-storm scale from the >10 MeV proton flux: S1 ≥10 pfu, S2 ≥100, S3 ≥10³, S4 ≥10⁴, S5 ≥10⁵.",
+  "wiki": "Solar particle event",
+  "source": {
+   "name": "NOAA SWPC · Space weather scales (R, S, G)",
+   "url": "https://www.swpc.noaa.gov/noaa-scales-explanation"
+  }
+ },
+ "hf": {
+  "name": "HF radio",
+  "text": "High-frequency radio, 3–30 MHz: shortwave, aviation and maritime, amateur radio. It relies on the ionosphere, which flares disturb.",
+  "wiki": "High frequency",
+  "source": null
+ },
+ "drap": {
+  "name": "D-RAP absorption model",
+  "text": "NOAA's D-Region Absorption Prediction. The highest HF frequency blacked out is ≈ (10·log₁₀F + 65) MHz where the Sun is overhead (F = 1–8 Å flux in W/m²), falling off with cos^0.75 of the solar zenith angle. Only the dayside is affected.",
+  "wiki": "Ionosphere",
+  "source": {
+   "name": "NOAA SWPC · D-RAP (D-region absorption)",
+   "url": "https://www.swpc.noaa.gov/products/d-region-absorption-predictions-d-rap"
+  }
+ },
+ "subsolar": {
+  "name": "Subsolar point",
+  "text": "The spot on Earth where the Sun is directly overhead at that moment. X-ray absorption, and the radio blackout, is strongest there. Computed with NOAA's solar-position formulas.",
+  "wiki": "Subsolar point",
+  "source": {
+   "name": "NOAA GML · Solar position calculator",
+   "url": "https://gml.noaa.gov/grad/solcalc/"
+  }
+ },
+ "zenith": {
+  "name": "Solar zenith angle",
+  "text": "Angle between straight up and the Sun. 0° at the subsolar point, 90° at sunrise/sunset.",
+  "wiki": "Solar zenith angle",
+  "source": {
+   "name": "NOAA GML · Solar position calculator",
+   "url": "https://gml.noaa.gov/grad/solcalc/"
+  }
+ },
+ "auroraoval": {
+  "name": "Auroral oval",
+  "text": "The rings around the magnetic poles where auroras happen. During geomagnetic storms they spread towards the equator, so auroras can be seen much further from the poles.",
+  "wiki": "Aurora",
+  "source": {
+   "name": "NOAA SWPC · Aurora forecast (OVATION)",
+   "url": "https://www.swpc.noaa.gov/products/aurora-30-minute-forecast"
+  }
+ },
+ "spaceweather": {
+  "name": "Space weather",
+  "text": "Conditions in space driven by the Sun (flares, CMEs, solar wind) that affect satellites, radio, power grids and aurora.",
+  "wiki": "Space weather",
+  "source": {
+   "name": "NOAA SWPC · Space weather scales (R, S, G)",
+   "url": "https://www.swpc.noaa.gov/noaa-scales-explanation"
+  }
+ },
+ "solarwind": {
+  "name": "Solar wind speed & density",
+  "text": "The stream of plasma flowing from the Sun, measured upstream of Earth (shifted to Earth's bow shock in OMNI). Typical: 300–500 km/s and ~5 protons/cm³; CME shocks jump it to 700–2000 km/s.",
+  "wiki": "Solar wind",
+  "source": {
+   "name": "NASA SPDF · OMNIWeb",
+   "url": "https://omniweb.gsfc.nasa.gov/"
+  }
+ },
+ "bz": {
+  "name": "Bz (IMF, GSM)",
+  "text": "North–south component of the interplanetary magnetic field carried by the solar wind, in Earth's GSM frame. Strongly negative (southward) Bz lets energy into the magnetosphere and drives storms.",
+  "wiki": "Interplanetary magnetic field",
+  "source": {
+   "name": "NASA SPDF · OMNIWeb",
+   "url": "https://omniweb.gsfc.nasa.gov/"
+  }
+ },
+ "nT": {
+  "name": "nanotesla (nT)",
+  "text": "Unit of magnetic field: 10⁻⁹ tesla. Earth's surface field is ~50,000 nT; the solar wind's is ~5 nT.",
+  "wiki": "Tesla (unit)",
+  "source": null
+ },
+ "kp": {
+  "name": "Kp index",
+  "text": "Planetary 3-hour index of geomagnetic disturbance from 0 (quiet) to 9 (extreme), from a global network of magnetometers.",
+  "wiki": "K-index",
+  "source": {
+   "name": "GFZ Potsdam · Kp index",
+   "url": "https://kp.gfz.de/en/"
+  }
+ },
+ "dst": {
+  "name": "Dst index (nT)",
+  "text": "Disturbance storm-time index: the drop in Earth's equatorial magnetic field caused by the storm-time ring current. −50 nT moderate, −100 intense, below −300 is a superstorm (May 2024 reached about −410).",
+  "wiki": "Disturbance storm time index",
+  "source": {
+   "name": "WDC for Geomagnetism, Kyoto · Dst",
+   "url": "https://wdc.kugi.kyoto-u.ac.jp/dstdir/"
+  }
+ },
+ "protons": {
+  "name": ">10 MeV protons (pfu)",
+  "text": "Flux of energetic protons above 10 MeV at GOES, in particle flux units (1 pfu = 1 proton cm⁻² s⁻¹ sr⁻¹). Big flares/CMEs can raise it within 20 min to hours. Before 2020 from OMNI; from 2020 computed from GOES-16+ SGPS channels.",
+  "wiki": "Solar particle event",
+  "source": {
+   "name": "NOAA SWPC · GOES proton flux",
+   "url": "https://www.swpc.noaa.gov/products/goes-proton-flux"
+  }
+ },
+ "mev": {
+  "name": "MeV",
+  "text": "Mega-electronvolt, a unit of particle energy: 1 MeV ≈ 1.6×10⁻¹³ J. A 10 MeV proton moves at ~15% of the speed of light.",
+  "wiki": "Electronvolt",
+  "source": null
+ },
+ "omni": {
+  "name": "NASA OMNI",
+  "text": "NASA's merged, quality-checked solar-wind data set from many spacecraft (ACE, Wind, DSCOVR …), time-shifted to Earth, plus Kp, Dst and protons. Lags real time by ~10 days, so the newest hours come from NOAA SWPC.",
+  "wiki": null,
+  "source": {
+   "name": "NASA SPDF · OMNIWeb",
+   "url": "https://omniweb.gsfc.nasa.gov/"
+  }
+ },
+ "cme": {
+  "name": "Coronal mass ejection (CME)",
+  "text": "A huge cloud of magnetised plasma thrown off the Sun, often with a big flare. Earth-directed CMEs arrive in 1–3 days and cause geomagnetic storms.",
+  "wiki": "Coronal mass ejection",
+  "source": {
+   "name": "NASA CCMC · DONKI",
+   "url": "https://ccmc.gsfc.nasa.gov/tools/DONKI/"
+  }
+ },
+ "halo": {
+  "name": "Halo CME",
+  "text": "A CME that appears as an expanding ring all around the Sun in coronagraph images, meaning it's heading toward (or directly away from) Earth.",
+  "wiki": "Coronal mass ejection",
+  "source": {
+   "name": "NASA CDAW · SOHO/LASCO CME catalog",
+   "url": "https://cdaw.gsfc.nasa.gov/CME_list/"
+  }
+ },
+ "cmetype": {
+  "name": "CME type (S, C, O, R, ER)",
+  "text": "DONKI's speed classes: S < 500 km/s, C 500–999, O 1000–1999, R 2000–2999, ER ≥ 3000 km/s.",
+  "wiki": "Coronal mass ejection",
+  "source": {
+   "name": "NASA CCMC · DONKI",
+   "url": "https://ccmc.gsfc.nasa.gov/tools/DONKI/"
+  }
+ },
+ "shock": {
+  "name": "Shock arrival at Earth",
+  "text": "The interplanetary shock ahead of a CME reaching the spacecraft upstream of Earth: a sudden jump in solar-wind speed, density and field. Storms usually follow within hours.",
+  "wiki": "Shock wave",
+  "source": {
+   "name": "NASA CCMC · DONKI",
+   "url": "https://ccmc.gsfc.nasa.gov/tools/DONKI/"
+  }
+ },
+ "storm": {
+  "name": "Geomagnetic storm",
+  "text": "A major disturbance of Earth's magnetosphere when a CME or fast wind couples to it. Measured by Kp (G-scale) and Dst.",
+  "wiki": "Geomagnetic storm",
+  "source": {
+   "name": "NASA CCMC · DONKI",
+   "url": "https://ccmc.gsfc.nasa.gov/tools/DONKI/"
+  }
+ },
+ "donki": {
+  "name": "NASA DONKI",
+  "text": "The Space Weather Database Of Notifications, Knowledge, Information at NASA's CCMC. Links flares, CMEs, shocks and storms to each other (2010 →).",
+  "wiki": null,
+  "source": {
+   "name": "NASA CCMC · DONKI",
+   "url": "https://ccmc.gsfc.nasa.gov/tools/DONKI/"
+  }
+ },
+ "cdaw": {
+  "name": "SOHO/LASCO CDAW catalog",
+  "text": "NASA's catalog of every CME seen by SOHO's LASCO coronagraphs since 1996, with speeds and widths. Used here before 2010.",
+  "wiki": "Large Angle and Spectrometric Coronagraph",
+  "source": {
+   "name": "NASA CDAW · SOHO/LASCO CME catalog",
+   "url": "https://cdaw.gsfc.nasa.gov/CME_list/"
+  }
+ },
+ "hek": {
+  "name": "HEK",
+  "text": "The Heliophysics Event Knowledgebase (LMSAL), an index of solar events detected by people and automated pipelines, with positions on the Sun.",
+  "wiki": null,
+  "source": {
+   "name": "LMSAL · Heliophysics Event Knowledgebase",
+   "url": "https://www.lmsal.com/hek/"
+  }
+ },
+ "helioprojective": {
+  "name": "Helioprojective arcsec",
+  "text": "Position on the solar disc as seen from Earth: x (west +) and y (north +) in arcseconds from disc centre. The Sun's edge is at ~960″.",
+  "wiki": "Solar coordinate systems",
+  "source": {
+   "name": "LMSAL · Heliophysics Event Knowledgebase",
+   "url": "https://www.lmsal.com/hek/"
+  }
+ },
+ "helioviewer": {
+  "name": "Helioviewer",
+  "text": "ESA/NASA service that serves archived solar images from many missions; the app asks it for the closest image to the selected time from each instrument.",
+  "wiki": null,
+  "source": {
+   "name": "Helioviewer (ESA/NASA)",
+   "url": "https://helioviewer.org/"
+  }
+ },
+ "euv": {
+  "name": "Extreme ultraviolet (EUV)",
+  "text": "Light at ~10–120 nm, emitted by the hot corona. Different wavelengths (94, 131, 171, 193, 211, 304, 335 Å …) show plasma at different temperatures.",
+  "wiki": "Extreme ultraviolet",
+  "source": null
+ },
+ "sdo": {
+  "name": "SDO AIA / HMI",
+  "text": "NASA's Solar Dynamics Observatory (2010 →). AIA images the corona in 10 EUV/UV wavelengths every 12 s; HMI maps the surface magnetic field (magnetogram) and visible light (continuum).",
+  "wiki": "Solar Dynamics Observatory",
+  "source": {
+   "name": "NASA · Solar Dynamics Observatory",
+   "url": "https://sdo.gsfc.nasa.gov/"
+  }
+ },
+ "suvi": {
+  "name": "GOES SUVI",
+  "text": "The Solar Ultraviolet Imager on GOES-16 and later: six EUV channels every few minutes from the same satellites as the X-ray data.",
+  "wiki": "Geostationary Operational Environmental Satellite",
+  "source": {
+   "name": "NOAA NCEI · GOES-R space weather data",
+   "url": "https://www.ncei.noaa.gov/products/satellite/goes-r"
+  }
+ },
+ "soho": {
+  "name": "SOHO (EIT, MDI, LASCO)",
+  "text": "ESA/NASA observatory at the L1 point since 1996. EIT: EUV imager; MDI: magnetograms (to 2011); LASCO: coronagraphs that see CMEs.",
+  "wiki": "Solar and Heliospheric Observatory",
+  "source": {
+   "name": "ESA/NASA · SOHO",
+   "url": "https://soho.nascom.nasa.gov/"
+  }
+ },
+ "stereo": {
+  "name": "STEREO",
+  "text": "Twin NASA spacecraft orbiting the Sun ahead of/behind Earth (STEREO-B lost in 2014), seeing the Sun and CMEs from the side.",
+  "wiki": "STEREO",
+  "source": {
+   "name": "NASA · STEREO",
+   "url": "https://stereo.gsfc.nasa.gov/"
+  }
+ },
+ "coronagraph": {
+  "name": "Coronagraph",
+  "text": "A telescope that blocks the bright solar disc (the dark circle) to see the faint corona and CMEs leaving the Sun.",
+  "wiki": "Coronagraph",
+  "source": {
+   "name": "ESA/NASA · SOHO",
+   "url": "https://soho.nascom.nasa.gov/"
+  }
+ },
+ "swap": {
+  "name": "PROBA2 SWAP",
+  "text": "ESA microsatellite EUV imager at 174 Å with a wide field of view (2010 →).",
+  "wiki": "PROBA-2",
+  "source": {
+   "name": "ROB · PROBA2 Science Center",
+   "url": "https://proba2.sidc.be/"
+  }
+ },
+ "xrt": {
+  "name": "Hinode XRT",
+  "text": "The X-Ray Telescope on JAXA/NASA's Hinode (2006 →), imaging hot coronal plasma.",
+  "wiki": "Hinode (satellite)",
+  "source": {
+   "name": "NAOJ/NASA · Hinode XRT",
+   "url": "https://xrt.cfa.harvard.edu/"
+  }
+ },
+ "sxt": {
+  "name": "Yohkoh SXT",
+  "text": "The Soft X-ray Telescope on Japan's Yohkoh mission (1991–2001).",
+  "wiki": "Yohkoh",
+  "source": null
+ },
+ "trace": {
+  "name": "TRACE",
+  "text": "NASA's Transition Region and Coronal Explorer (1998–2010): high-resolution EUV images of part of the Sun.",
+  "wiki": "TRACE",
+  "source": null
+ },
+ "gong": {
+  "name": "GONG H-alpha",
+  "text": "Ground-based network of six observatories imaging the Sun in red hydrogen-alpha light, which shows flares and filaments.",
+  "wiki": "Hydrogen-alpha",
+  "source": {
+   "name": "NSO · GONG H-alpha network",
+   "url": "https://gong.nso.edu/"
+  }
+ },
+ "solo": {
+  "name": "Solar Orbiter EUI",
+  "text": "ESA/NASA's Solar Orbiter (2020 →) Extreme Ultraviolet Imager. Sees the Sun from a different angle than Earth.",
+  "wiki": "Solar Orbiter",
+  "source": {
+   "name": "ESA · Solar Orbiter",
+   "url": "https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter"
+  }
+ },
+ "magnetogram": {
+  "name": "Magnetogram",
+  "text": "Map of the magnetic field on the Sun's surface: white and black are opposite polarities.",
+  "wiki": "Sunspot",
+  "source": {
+   "name": "NASA · Solar Dynamics Observatory",
+   "url": "https://sdo.gsfc.nasa.gov/"
+  }
+ }
+}

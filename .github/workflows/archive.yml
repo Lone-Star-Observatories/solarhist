@@ -1,0 +1,51 @@
+# Builds the static data archive the mobile app reads and publishes it on GitHub Pages (branch gh-pages).
+# The first run builds 1995 onward and takes a while; daily runs only refresh recent years.
+name: Data archive
+
+on:
+  schedule:
+    - cron: "40 7,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore downloads
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: noaa-${{ github.run_id }}
+          restore-keys: noaa-
+      - name: Fetch the published archive
+        run: git clone --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY" out || mkdir out
+      - name: Build
+        run: python -m solarhist.archive out
+      - name: Save downloads
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: noaa-${{ github.run_id }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp pages/* out/ && touch out/.nojekyll
+          cd out && rm -rf .git && git init -q -b gh-pages && git add -A
+          git -c user.name="data-archive" -c user.email="actions@users.noreply.github.com" commit -q -m "Data archive $(date -u +%F)"
+          # One commit only: the files are regenerated data, so history would just grow the repo.
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" gh-pages

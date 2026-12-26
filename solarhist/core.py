@@ -482,14 +482,15 @@ def parse_events(text: str, day: date | None = None) -> list[dict]:
             continue
         i = tok.index("XRA")
         # Work backwards from the type: [... begin max end obs q] XRA
-        obs_i = next((k for k in range(i - 1, max(i - 3, 0) - 1, -1) if re.match(r"^G\d{1,2}$", tok[k])), None)
+        obs_i = next((k for k in range(i - 1, max(i - 3, 0) - 1, -1) if re.match(r"^G[O\d]\d$", tok[k])), None)
         if obs_i is None or obs_i < 3:
             continue
         b, p, e = (_hhmm(t, day) for t in tok[obs_i - 3:obs_i])
         rest = tok[i + 1:]
         if len(rest) < 2 or not re.match(r"^[ABCMX]\d", rest[1]):
             continue
-        cls = rest[1]
+        m = re.match(r"^([ABCMX])(\d+(?:[.,]\d+)?)", rest[1])        # tolerate typos such as "C6,2"
+        cls = f"{m.group(1)}{float(m.group(2).replace(',', '.')):.1f}"
         intf = float(rest[2]) if len(rest) > 2 and re.match(r"^\d\.\d+E[-+]?\d+$", rest[2]) else None
         reg = rest[-1] if len(rest) > 3 and re.match(r"^\d{4,5}$", rest[-1]) else None
         if b is None and p is None:
@@ -501,7 +502,8 @@ def parse_events(text: str, day: date | None = None) -> list[dict]:
         if e is not None and e < b:
             e += timedelta(days=1)
         out.append({"begin": b, "peak": p, "end": e, "cls": cls, "peak_flux": class_to_flux(cls),
-                    "int_flux": intf, "region": reg, "obs": tok[obs_i]})
+                    "int_flux": intf, "region": reg,
+                    "obs": tok[obs_i].replace("O", "0")})      # 1996-2002 files write G08 as "GO8"
     return out
 
 
@@ -512,8 +514,30 @@ def _events_frame(rows: list[dict]) -> pd.DataFrame:
     return df
 
 
+def dedupe_flares(df: pd.DataFrame) -> pd.DataFrame:
+    """SWPC often lists one flare once per satellite (e.g. G18 and G19). Keep a single row for each.
+
+    Rows count as the same flare if different satellites saw peaks within 3 minutes. The stronger one is kept,
+    with the active region filled in from the other if it's missing.
+    """
+    if len(df) < 2:
+        return df
+    keep: list[dict] = []
+    for r in df.sort_values("peak").to_dict("records"):
+        p = keep[-1] if keep else None
+        if p and p["obs"] != r["obs"] and r["peak"] - p["peak"] <= pd.Timedelta(minutes=3):
+            best, other = (r, p) if r["peak_flux"] > p["peak_flux"] else (p, r)
+            for c in ("region", "int_flux"):
+                if pd.isna(best[c]):
+                    best[c] = other[c]
+            keep[-1] = best
+        else:
+            keep.append(r)
+    return pd.DataFrame(keep, columns=df.columns).reset_index(drop=True)
+
+
 def ensure_events_year(year: int) -> pd.DataFrame:
-    path = CACHE / "events" / f"events_{year}.parquet"
+    path = CACHE / "events" / f"flares_{year}.parquet"
     with _lock_for(path):
         if cache_fresh(path, datetime(year + 1, 1, 1), 1800, 4):
             return pd.read_parquet(path)
@@ -574,7 +598,7 @@ def load_events(start: datetime, end: datetime) -> pd.DataFrame:
     if not frames:
         return _events_frame([])
     df = pd.concat(frames)
-    return df[(df["peak"] >= start) & (df["peak"] < end)].reset_index(drop=True)
+    return dedupe_flares(df[(df["peak"] >= start) & (df["peak"] < end)])
 
 
 def ensure_dsd_year(year: int) -> pd.DataFrame:
