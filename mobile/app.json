@@ -9,7 +9,7 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#080B12",
     "ios": {
-      "bundleIdentifier": "com.lonestarobservatories.solarxray",
+      "bundleIdentifier": "codes.lonestar.solarweather",
       "supportsTablet": true,
       "config": {
         "usesNonExemptEncryption": false
@@ -47,7 +47,7 @@
       }
     },
     "android": {
-      "package": "com.lonestarobservatories.solarxray",
+      "package": "codes.lonestar.solarweather",
       "permissions": [
         "INTERNET"
       ],
