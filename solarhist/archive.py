@@ -26,6 +26,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from . import cmes, core, omni
 
@@ -164,6 +166,9 @@ def main():
     ap.add_argument("--force", action="store_true", help="rebuild finished years too")
     o = ap.parse_args()
     out, failed = o.out, []
+    # A batch job can afford to wait out a slow or busy server; one lost request would otherwise drop a whole year.
+    core.HTTP.mount("https://", HTTPAdapter(pool_maxsize=16, max_retries=Retry(
+        total=4, backoff_factor=3, status_forcelist=(429, 500, 502, 503, 504), raise_on_status=False)))
     for y in range(o.first, o.last + 1):
         recent = y >= (now - timedelta(days=60)).year
         jobs = {"flux": (f"flux/{y}.bin", lambda: build_flux(out, y, o.offline)),
@@ -189,7 +194,9 @@ def main():
                              "months": sorted(p.stem for p in (out / "flux").glob("*-*.bin")), "fluxYears": years("flux", "bin"),
                              "flareYears": years("flares", "json"), "earthYears": years("earth", "json"), "cmeYears": years("cmes", "json")})
     if failed:
-        print("\n".join(["Some parts failed; rerun to fill them in:"] + failed))
+        print("Some parts failed; rerun to fill them in:")
+        for f in failed:                                # "::warning::" makes GitHub list it on the run's page
+            print("::warning::" + " ".join(f.split())[:300])
 
 
 if __name__ == "__main__":
