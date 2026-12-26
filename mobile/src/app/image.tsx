@@ -1,14 +1,13 @@
-import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { offsetLabel, SpotMark } from '@/components/sun-gallery';
+import { offsetLabel, SunPicture } from '@/components/sun-gallery';
 import { Button, Chips, Loading, Problem, Term } from '@/components/ui';
 import { useLoad } from '@/hooks/use-load';
 import { MIN } from '@/lib/config';
 import { dayTime } from '@/lib/format';
-import { closestImage, imageUrl, SENSORS } from '@/lib/sun-images';
+import { closestImage, SENSORS } from '@/lib/sun-images';
 import { colors, space, type } from '@/theme';
 
 const STEPS = [
@@ -33,10 +32,7 @@ export default function SunImageScreen() {
       <Stack.Screen options={{ title: sensor.name }} />
       <View style={{ width: size, height: size, backgroundColor: '#000', justifyContent: 'center' }}>
         {data ? (
-          <>
-            <Image source={imageUrl(data, 1024)} placeholder={imageUrl(data)} style={{ width: size, height: size }} contentFit="contain" cachePolicy="disk" accessibilityLabel={`${sensor.name}, ${dayTime(data.time)} UTC`} />
-            {spot && <SpotMark image={data} spot={spot} size={size} />}
-          </>
+          <SunPicture key={data.time} image={data} spot={spot} size={size} px={1024} />
         ) : error ? (
           <View style={{ padding: space.xl }}>
             <Problem what="Couldn't load this image." error={error} onRetry={reload} />

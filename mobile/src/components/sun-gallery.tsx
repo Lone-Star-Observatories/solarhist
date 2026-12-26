@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
 
 import { useLoad } from '@/hooks/use-load';
 import { MIN } from '@/lib/config';
-import { duration } from '@/lib/format';
+import { dayTime, duration } from '@/lib/format';
 import { imagesAt, imageUrl, type SunImage } from '@/lib/sun-images';
 import { colors, space, type } from '@/theme';
 import { Loading, Problem } from './ui';
@@ -35,6 +36,39 @@ export function SpotMark({ image, spot, size }: { image: SunImage; spot: SunSpot
   );
 }
 
+/** One picture. Helioviewer draws these on request and sometimes drops one, so failures retry once, then say so. */
+export function SunPicture({ image, spot, size, px = 512 }: { image: SunImage; spot?: SunSpot | null; size: number; px?: 512 | 1024 }) {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const again = () => {
+    setState('loading');
+    setAttempt((n) => n + 1);
+  };
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Image
+        key={attempt}
+        source={imageUrl(image, px)}
+        placeholder={px > 512 ? imageUrl(image) : undefined}
+        accessibilityLabel={`${image.sensor.name}, ${dayTime(image.time)} UTC`}
+        style={{ position: 'absolute', width: size, height: size }}
+        contentFit="cover"
+        transition={150}
+        cachePolicy="disk"
+        onLoad={() => setState('ready')}
+        onError={() => (attempt === 0 ? again() : setState('failed'))}
+      />
+      {state === 'loading' && <ActivityIndicator color={colors.muted} />}
+      {state === 'failed' && (
+        <Pressable accessibilityRole="button" onPress={again} hitSlop={20}>
+          <Text style={[type.small, { textAlign: 'center' }]}>{"Didn't load.\nTap to retry"}</Text>
+        </Pressable>
+      )}
+      {spot && state === 'ready' && <SpotMark image={image} spot={spot} size={size} />}
+    </View>
+  );
+}
+
 export function SunGallery({ time, spot, width }: { time: number; spot?: SunSpot | null; width: number }) {
   const { data, error, loading, reload } = useLoad(`images-${time}`, () => imagesAt(time));
   if (loading && !data) return <Loading label="Finding images from that moment…" height={200} />;
@@ -56,8 +90,7 @@ export function SunGallery({ time, spot, width }: { time: number; spot?: SunSpot
           }
           style={({ pressed }) => ({ width: size, gap: 2, opacity: pressed ? 0.7 : 1 })}>
           <View style={{ width: size, height: size, borderRadius: 12, overflow: 'hidden', backgroundColor: '#000' }}>
-            <Image source={imageUrl(img)} style={{ width: size, height: size }} contentFit="cover" transition={150} cachePolicy="disk" />
-            {spot && <SpotMark image={img} spot={spot} size={size} />}
+            <SunPicture image={img} spot={spot} size={size} />
           </View>
           <Text style={[type.small, { color: colors.text, fontWeight: '600' }]}>{img.sensor.name}</Text>
           <Text style={type.small}>{img.sensor.note}</Text>
