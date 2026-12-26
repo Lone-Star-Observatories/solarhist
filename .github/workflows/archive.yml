@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: "40 7,19 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/archive.yml", "solarhist/archive.py", "pages/**"]
 
 permissions:
   contents: write
@@ -33,6 +36,8 @@ jobs:
       - name: Fetch the published archive
         run: git clone --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY" out || mkdir out
       - name: Build
+        # Stops before the job limit so the downloads are still saved and the next run carries on from there.
+        timeout-minutes: 300
         run: python -m solarhist.archive out
       - name: Save downloads
         if: always()
