@@ -11,7 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
-from .core import CACHE, HTTP
+from .core import CACHE, HTTP, _utcnow
 
 API = "https://api.helioviewer.org/v2/"
 IMG_CACHE = CACHE / "img"
@@ -68,11 +68,11 @@ _ranges_lock = threading.Lock()
 
 
 def _source_ranges() -> dict[int, tuple[datetime, datetime]]:
-    """sourceId → (first, last) image time, refreshed daily."""
+    """sourceId → (first, last) image time, refreshed every 30 min so new images keep showing up."""
     global _ranges_t
     with _ranges_lock:
         path = IMG_CACHE / "sources.json"
-        if not _ranges or time.time() - _ranges_t > 86400:
+        if not _ranges or time.time() - _ranges_t > 1800:
             try:
                 r = HTTP.get(API + "getDataSources/", params={"verbose": "true", "enable": ENABLE}, timeout=60)
                 r.raise_for_status()
@@ -114,7 +114,8 @@ def _closest_image(source_id: int, t: datetime) -> dict | None:
         res = {"date": datetime.fromisoformat(j["date"]), "id": j.get("id")} if "date" in j else None
     except Exception:
         return None                     # don't cache transient failures
-    _closest[key] = res
+    if t < _utcnow() - timedelta(days=3):       # newer images are still arriving, so keep asking
+        _closest[key] = res
     return res
 
 

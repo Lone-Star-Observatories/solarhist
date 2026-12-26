@@ -32,8 +32,8 @@ CACHE = Path(__file__).resolve().parent.parent / "cache"
 (CACHE / "events").mkdir(parents=True, exist_ok=True)
 (CACHE / "tmp").mkdir(parents=True, exist_ok=True)
 
-NEW_URL = ("https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/"
-           "goes{n}/l2/data/xrsf-l2-avg1m_science/sci_xrsf-l2-avg1m_g{n}_y{y}_v2-2-1.nc")
+NEW_DIR = ("https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/"
+           "goes{n}/l2/data/xrsf-l2-avg1m_science/")
 OLD_DIR = ("https://www.ncei.noaa.gov/data/goes-space-environment-monitor/access/science/xrs/"
            "goes{n:02d}/xrsf-l2-avg1m_science/{y}/{m:02d}/")
 SWPC_7DAY = "https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.json"
@@ -100,18 +100,39 @@ def _missing_path(path: Path) -> Path:
     return path.with_suffix(".missing")
 
 
-def _is_current(year: int, month: int | None) -> bool:
-    now = _utcnow()
-    return year == now.year and (month is None or month == now.month)
+def cache_fresh(path: Path, period_end: datetime, ttl: float, settle_days: float) -> bool:
+    """Is a cached file still good?
+
+    It is final only if it was *downloaded* after its period ended (plus settle_days for late data and
+    corrections). A copy fetched mid-period is partial, so it expires after ttl seconds, however old the period is.
+    """
+    if not path.exists() or path.stat().st_size == 0:
+        return False
+    fetched = path.stat().st_mtime
+    if fetched > (period_end + timedelta(days=settle_days)).replace(tzinfo=timezone.utc).timestamp():
+        return True
+    return time.time() - fetched < ttl
+
+
+def write_atomic(path: Path, data: str | bytes):
+    """Write via a temp file so an interrupted run can't leave an empty or half-written cache file."""
+    tmp = path.with_name(path.name + ".part")
+    tmp.write_bytes(data.encode() if isinstance(data, str) else data)
+    tmp.replace(path)
+
+
+def _parquet_atomic(df: pd.DataFrame, path: Path):
+    tmp = path.with_name(path.name + ".part")
+    df.to_parquet(tmp)
+    tmp.replace(path)
+
+
+def _unit_end(year: int, month: int | None) -> datetime:
+    return datetime(year + (month in (None, 12)), 1 if month in (None, 12) else month + 1, 1)
 
 
 def _fresh(path: Path, year: int, month: int | None) -> bool:
-    """A cached unit is final unless it covers the current period (then 6 h TTL)."""
-    if not path.exists():
-        return False
-    if not _is_current(year, month):
-        return True
-    return time.time() - path.stat().st_mtime < 6 * 3600
+    return cache_fresh(path, _unit_end(year, month), 6 * 3600, 5)
 
 
 def _nc_to_frame(ds: xr.Dataset) -> pd.DataFrame:
@@ -127,8 +148,21 @@ def _nc_to_frame(ds: xr.Dataset) -> pd.DataFrame:
                         index=pd.DatetimeIndex(ds["time"].values, name="t"))
 
 
+def _new_year_url(sat: int, year: int) -> str | None:
+    """Find the yearly file in NCEI's listing: the version in its name changes when NOAA reprocesses."""
+    base = NEW_DIR.format(n=sat)
+    r = HTTP.get(base, timeout=60)
+    r.raise_for_status()
+    found = re.findall(rf'href="(sci_xrsf-l2-avg1m_g{sat}_y{year}_v([\d-]+)\.nc)"', r.text)
+    if not found:
+        return None
+    return base + max(found, key=lambda f: [int(x) for x in f[1].split("-")])[0]
+
+
 def _fetch_new_year(sat: int, year: int, path: Path) -> bool:
-    url = NEW_URL.format(n=sat, y=year)
+    url = _new_year_url(sat, year)
+    if url is None:
+        return False
     _set_progress(path.name, f"Downloading GOES-{sat} {year} (NCEI yearly file)…")
     tmp = CACHE / "tmp" / f"{path.stem}.nc"
     try:
@@ -141,7 +175,7 @@ def _fetch_new_year(sat: int, year: int, path: Path) -> bool:
                     f.write(chunk)
         with xr.open_dataset(tmp, engine="h5netcdf") as ds:
             df = _nc_to_frame(ds)
-        df.to_parquet(path)
+        _parquet_atomic(df, path)
         return True
     finally:
         tmp.unlink(missing_ok=True)
@@ -187,7 +221,7 @@ def _fetch_old_month(sat: int, year: int, month: int, path: Path) -> bool:
     _set_progress(path.name, None)
     if not frames:
         return False
-    pd.concat(frames).sort_index().to_parquet(path)
+    _parquet_atomic(pd.concat(frames).sort_index(), path)
     return True
 
 
@@ -198,6 +232,10 @@ _unit_locks_guard = threading.Lock()
 def _lock_for(path: Path) -> threading.Lock:
     with _unit_locks_guard:
         return _unit_locks.setdefault(path, threading.Lock())
+
+
+def _miss_fresh(miss: Path, year: int, month: int | None) -> bool:
+    return miss.exists() and miss.stat().st_size > 0 and _fresh(miss, year, month)
 
 
 def ensure_unit(sat: int, year: int, month: int | None) -> Path | None:
@@ -211,8 +249,8 @@ def ensure_unit(sat: int, year: int, month: int | None) -> Path | None:
     with _lock_for(path):
         if _fresh(path, year, month):
             return path
-        if miss.exists() and (not _is_current(year, month) or time.time() - miss.stat().st_mtime < 6 * 3600):
-            return None
+        if _miss_fresh(miss, year, month):
+            return path if path.exists() else None
         try:
             ok = (_fetch_new_year(sat, year, path) if sat in NEW_SATS
                   else _fetch_old_month(sat, year, month, path))
@@ -223,8 +261,8 @@ def ensure_unit(sat: int, year: int, month: int | None) -> Path | None:
         if ok:
             miss.unlink(missing_ok=True)
             return path
-        miss.touch()
-        return None
+        miss.write_text("no data")
+        return path if path.exists() else None
 
 
 # --------------------------------------------------------------------------- flux query
@@ -476,10 +514,8 @@ def _events_frame(rows: list[dict]) -> pd.DataFrame:
 
 def ensure_events_year(year: int) -> pd.DataFrame:
     path = CACHE / "events" / f"events_{year}.parquet"
-    now = _utcnow()
-    current = year >= now.year - (1 if now.month == 1 and now.day < 3 else 0)
     with _lock_for(path):
-        if path.exists() and (not current or time.time() - path.stat().st_mtime < 1800):
+        if cache_fresh(path, datetime(year + 1, 1, 1), 1800, 4):
             return pd.read_parquet(path)
         _set_progress(path.name, f"Fetching {year} flare events from SWPC Warehouse FTP…")
         try:
@@ -496,8 +532,12 @@ def ensure_events_year(year: int) -> pd.DataFrame:
             df = _events_frame(rows)
             if df.empty and path.exists():
                 return pd.read_parquet(path)
-            df.to_parquet(path)
+            _parquet_atomic(df, path)
             return df
+        except Exception:
+            if path.exists():              # stale copy is better than nothing
+                return pd.read_parquet(path)
+            raise
         finally:
             _set_progress(path.name, None)
 
@@ -513,17 +553,16 @@ def _events_from_dir(year: int) -> list[dict]:
     raw.mkdir(exist_ok=True)
     remote = f"{FTP_ROOT}/{year}/{year}_events"
     names = sorted(n for n in WAREHOUSE.listdir(remote) if n.endswith("events.txt") and n.startswith(str(year)))
-    today = _utcnow().date()
     rows = []
     for k, n in enumerate(names):
         local = raw / n
         d = _day_from_name(n)
-        stale = d is not None and (today - d).days <= 3     # recent days are still being edited
-        if not local.exists() or stale:
+        # SWPC keeps editing a day's list for ~3 days, so a copy taken earlier than that is refetched.
+        if d is None or not cache_fresh(local, datetime(d.year, d.month, d.day) + timedelta(days=1), 1800, 3):
             _set_progress(f"events_{year}.parquet", f"Fetching {year} flare events from SWPC Warehouse FTP ({k + 1}/{len(names)})…")
             data = WAREHOUSE.get(f"{remote}/{n}")
             if data is not None:
-                local.write_bytes(data)
+                write_atomic(local, data)
         if local.exists():
             rows += parse_events(local.read_text("latin-1"), d)
     return rows

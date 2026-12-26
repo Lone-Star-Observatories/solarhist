@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1a2440"/><stop offset="1" stop-color="#070a12"/></linearGradient>
+    <radialGradient id="sun" cx=".42" cy=".38"><stop stop-color="#fff6c2"/><stop offset=".45" stop-color="#ffc247"/><stop offset="1" stop-color="#f2601c"/></radialGradient>
+    <radialGradient id="glow"><stop offset=".45" stop-color="#ff9a2e" stop-opacity=".6"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+    <clipPath id="c"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+    <g stroke="#7f95c4" stroke-opacity=".16" stroke-width="4"><path d="M100 300H924M100 460H924M100 620H924M100 780H924"/></g>
+    <circle cx="512" cy="440" r="360" fill="url(#glow)"/>
+    <circle cx="512" cy="440" r="205" fill="url(#sun)"/>
+    <path d="M100 768 L250 758 L300 700 L345 748 L455 752 L505 735 L548 330 L585 560 L640 668 L730 722 L775 690 L815 734 L924 742" fill="none" stroke="#070a12" stroke-opacity=".55" stroke-width="58" stroke-linejoin="round"/>
+    <path d="M100 768 L250 758 L300 700 L345 748 L455 752 L505 735 L548 330 L585 560 L640 668 L730 722 L775 690 L815 734 L924 742" fill="none" stroke="#fff" stroke-width="26" stroke-linejoin="round"/>
+  </g>
+</svg>

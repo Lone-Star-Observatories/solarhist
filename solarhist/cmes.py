@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 
-from .core import CACHE, HTTP, _set_progress, _utcnow
+from .core import CACHE, HTTP, _set_progress, cache_fresh, write_atomic
 
 DONKI = "https://ccmc.gsfc.nasa.gov/DONKI-API/get/"
 CDAW = "https://cdaw.gsfc.nasa.gov/CME_list/UNIVERSAL_ver2/text_ver/univ_all.txt"
@@ -42,8 +42,7 @@ def _months(start: datetime, end: datetime):
 
 def _donki_month(kind: str, m0: datetime, m1: datetime) -> list[dict]:
     path = CME_CACHE / f"donki_{kind}_{m0:%Y_%m}.json"
-    current = m1 > _utcnow() - timedelta(days=45)
-    if path.exists() and (not current or time.time() - path.stat().st_mtime < 3600):
+    if cache_fresh(path, m1, 3600, 45):
         return json.loads(path.read_text())
     _set_progress(path.name, f"Fetching DONKI {kind} events {m0:%Y-%m}…")
     try:
@@ -51,10 +50,10 @@ def _donki_month(kind: str, m0: datetime, m1: datetime) -> list[dict]:
                                                        "endDate": f"{(m1 - timedelta(days=1)):%Y-%m-%d}"})
         r.raise_for_status()
         rows = r.json() if r.text.strip() else []
-        path.write_text(json.dumps(rows))
+        write_atomic(path, json.dumps(rows))
         return rows
     except Exception:
-        if path.exists():
+        if path.exists() and path.stat().st_size:
             return json.loads(path.read_text())
         raise
     finally:

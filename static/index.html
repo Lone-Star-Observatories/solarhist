@@ -237,6 +237,9 @@ h2 { font-size: 13px; font-weight: 600; margin: 4px 8px 8px; color: var(--muted)
 .rs.R1 { background: #3d3812; color: #f0e27a; } .rs.R2 { background: #4d2c10; color: #ffb36b; }
 .rs.R3, .rs.R4, .rs.R5 { background: #5c1520; color: #ff8593; }
 #globe { height: 430px; }
+#solarScene { height:430px; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#000; }
+#solarScene svg { width:100%; height:100%; }
+#solarScene[hidden] { display:none; }
 .globecap { color: var(--muted); font-size: 12px; padding: 4px 6px; }
 #impLater { padding: 4px 10px 8px; color: var(--muted); font-size: 13px; }
 #impLater b { color: var(--text); }
@@ -358,7 +361,7 @@ h2 { font-size: 13px; font-weight: 600; margin: 4px 8px 8px; color: var(--muted)
     <div class="lttext" id="ltText"></div>
     <div class="impgrid">
       <div class="nums" id="impNums"></div>
-      <div><div id="globe"></div><div class="globecap" id="globeCap"></div></div>
+      <div><div class="group" style="margin-bottom:8px"><button id="wideView" aria-pressed="false">Sun → Earth</button><button id="earthView" aria-pressed="true">Earth detail</button></div><div id="solarScene" hidden></div><div id="globe"></div><div class="globecap" id="globeCap"></div></div>
     </div>
     <div id="impLater"></div>
   </div>
@@ -484,10 +487,12 @@ async function load(start, end, { fromZoom = false } = {}) {
   const width = $("chart").clientWidth || 1200;
   setBusy("Loading…"); startPolling();
   try {
-    const [flux, fl] = await Promise.all([
-      getJSON(`/api/flux?${q}&sat=${sat}&points=${Math.round(width * 1.5)}`),
-      getJSON(`/api/flares?${q}&min_class=C`).catch(e => ({ flares: [], error: e.message })),
-    ]);
+    // Flare lists come over slow FTP, so show the curve first and add the flares when they arrive.
+    const flares = getJSON(`/api/flares?${q}&min_class=C`).catch(e => ({ flares: [], error: e.message }));
+    const flux = await getJSON(`/api/flux?${q}&sat=${sat}&points=${Math.round(width * 1.5)}`);
+    if (id !== reqId) return;
+    draw(flux, [], fromZoom);
+    const fl = await flares;
     if (id !== reqId) return;
     lastFlux = flux;
     if (sel == null || sel < start || sel > end) { sel = peakTime(flux); selectTime(sel); }
@@ -657,7 +662,7 @@ async function loadEffects(start, end, id) {
     lastEffects = e;
     drawEffects(e);
     $("earthNote").innerHTML = `${gl("solarwind", "Solar wind")} ${e.wind_res} (${gl("omni", "NASA OMNI")} + SWPC real-time) · ${gl("kp", "Kp")}, ${gl("dst", "Dst")} hourly · ${gl("protons", ">10 MeV protons")}` +
-      (e.protons_note ? ` — ${e.protons_note}` : "");
+      (e.protons_note ? ` — ${e.protons_note}` : "") + (e.source_note ? ` — ⚠ ${e.source_note}` : "");
   } catch (err) {
     if (id === reqId) $("earthNote").textContent = "⚠ " + err.message;
   }
@@ -891,6 +896,48 @@ function showImpact(f) {
   $("impNums").innerHTML = nums.map(([k, v, n]) => `<div class="num"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
   $("impLater").innerHTML = consequences(f);
   drawGlobe(f, peak);
+  drawSolarScene(f, peak);
+}
+
+// Earthward X-ray illustration: sizes and cone angle are deliberately schematic.
+let wideImpactView = false;
+function setImpactView(wide) {
+  wideImpactView = wide;
+  $("solarScene").hidden = !wide;
+  $("globe").style.display = wide ? "none" : "";
+  $("wideView").setAttribute("aria-pressed", String(wide));
+  $("earthView").setAttribute("aria-pressed", String(!wide));
+  $("wideView").classList.toggle("on", wide);
+  $("earthView").classList.toggle("on", !wide);
+  if (!wide) Plotly.Plots.resize("globe");
+}
+$("wideView").onclick = () => setImpactView(true);
+$("earthView").onclick = () => setImpactView(false);
+function drawSolarScene(f, peak) {
+  const r = sunDistAU(peak), seconds = Math.round(r * LIGHT_S_AU);
+  const color = skin === "lcars" ? "#ff9c00" : "#ffb547";
+  $("solarScene").innerHTML = `<svg viewBox="0 0 800 430" role="img" aria-label="Schematic Sun to Earth X-ray radiation cone, with illuminated dayside facing the Sun">
+    <defs>
+      <radialGradient id="sunGlow"><stop stop-color="#fff4ad"/><stop offset=".7" stop-color="#ffbb38"/><stop offset="1" stop-color="#f56820"/></radialGradient>
+      <linearGradient id="xrayCone"><stop stop-color="${color}" stop-opacity=".5"/><stop offset="1" stop-color="${color}" stop-opacity=".07"/></linearGradient>
+      <clipPath id="planetClip"><circle cx="665" cy="205" r="47"/></clipPath>
+    </defs>
+    <path d="M178 205 L720 80 L720 330 Z" fill="url(#xrayCone)" stroke="${color}" stroke-opacity=".5" stroke-dasharray="6 5"/>
+    <path d="M182 205 H615" stroke="${color}" stroke-width="2" stroke-dasharray="9 9"><animate attributeName="stroke-dashoffset" from="36" to="0" dur="1.2s" repeatCount="indefinite"/></path>
+    <circle cx="110" cy="205" r="72" fill="url(#sunGlow)"/>
+    <circle cx="178" cy="205" r="8" fill="#fff"/><circle cx="178" cy="205" r="15" fill="none" stroke="${color}" stroke-width="2"/>
+    <circle cx="665" cy="205" r="47" fill="#09152a" stroke="#99ccff" stroke-width="2"/>
+    <g clip-path="url(#planetClip)"><ellipse cx="639" cy="205" rx="28" ry="48" fill="#378abb"/><path d="M625 175 l23 -14 9 18 -12 15 12 16 -20 24 -10 -18 -8 -5 Z" fill="#6dbc8b"/><ellipse cx="623" cy="205" rx="8" ry="37" fill="${color}" fill-opacity=".65"/></g>
+    <g fill="${TH().font}" font-family="sans-serif" text-anchor="middle">
+      <text x="110" y="315" font-size="23">SUN</text><text x="665" y="280" font-size="23">EARTH</text>
+      <text x="410" y="130" font-size="17">Earthward X-rays · ${f.cls}</text>
+      <text x="405" y="260" font-size="16">${r.toFixed(4)} AU · ${Math.floor(seconds/60)}m ${seconds%60}s light travel</text>
+      <text x="665" y="307" font-size="13">Dayside absorption</text>
+      <text x="400" y="369" font-size="14">Illustration: sizes, distance and cone opening are not to scale.</text>
+      <text x="400" y="394" font-size="13">X-rays radiate broadly; this cone highlights the Earthward direction, not a CME.</text>
+    </g>
+  </svg>`;
+  setImpactView(wideImpactView);
 }
 
 // Iso-frequency rings: HAF = haf0·cos^0.75χ  →  χ = acos((h/haf0)^(4/3)), a small circle around the subsolar point.

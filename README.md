@@ -60,6 +60,12 @@ python3 -m venv .venv
 ```
 </details>
 
+**As a Mac app** (Dock/Launchpad icon, own window, starts and stops the server for you; needs Xcode command line tools):
+
+```bash
+./macapp/build.sh        # builds and installs /Applications/Solar X-ray History.app
+```
+
 **Options** (environment variables for `run.sh`):
 
 | Variable | Default | Meaning |

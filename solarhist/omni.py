@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from .core import CACHE, HTTP, _set_progress, _utcnow
+from .core import CACHE, HTTP, _parquet_atomic, _set_progress, _utcnow, cache_fresh
 
 HAPI = "https://cdaweb.gsfc.nasa.gov/hapi/data"
 SGPS_DIR = ("https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/"
@@ -38,6 +38,8 @@ SGPS_FROM = datetime(2020, 3, 1)          # OMNI's GOES proton record ends with 
 FILLS = {"bz": 999, "n": 999, "v": 9999, "p10": 99999, "kp": 99, "dst": 99999, "symh": 99999}
 
 _locks: dict[str, threading.Lock] = {}
+_used = threading.local()                # .stale = sources this request had to fall back on
+_down_until: dict[str, float] = {}       # source → when to try it again after a failure
 _guard = threading.Lock()
 
 
@@ -47,7 +49,7 @@ def _lock(key: str) -> threading.Lock:
 
 
 def _hapi(dataset: str, params: list[str], names: list[str], start: datetime, end: datetime) -> pd.DataFrame:
-    r = HTTP.get(HAPI, timeout=180, params={
+    r = HTTP.get(HAPI, timeout=(10, 45), params={
         "id": dataset, "parameters": ",".join(params), "format": "csv",
         "time.min": start.strftime("%Y-%m-%dT%H:%M:%SZ"), "time.max": end.strftime("%Y-%m-%dT%H:%M:%SZ")})
     if r.status_code == 404 or not r.text.strip() or r.text.lstrip().startswith("{"):
@@ -64,22 +66,36 @@ def _hapi(dataset: str, params: list[str], names: list[str], start: datetime, en
     return df
 
 
+def _empty() -> pd.DataFrame:
+    return pd.DataFrame(index=pd.DatetimeIndex([], name="t"))
+
+
+def _fallback(path, src: str) -> pd.DataFrame:
+    _used.stale = getattr(_used, "stale", set()) | {src}
+    return pd.read_parquet(path) if path.exists() else _empty()
+
+
 def _cached(key: str, start: datetime, end: datetime, fetch) -> pd.DataFrame:
-    """Cache one period (month or year) as parquet; refresh the current period every 6 h."""
+    """Cache one period (month or year) as parquet; refresh every 6 h until 40 days after it ended.
+
+    If the source is down, fall back to the last copy (or no data) and don't retry it for 5 minutes.
+    """
     path = OMNI_CACHE / f"{key}.parquet"
-    current = end > _utcnow() - timedelta(days=40)
+    src = "sgps" if key.startswith("sgps") else "omni"
     with _lock(key):
-        if path.exists() and (not current or time.time() - path.stat().st_mtime < 6 * 3600):
+        if cache_fresh(path, end, 6 * 3600, 40):
             return pd.read_parquet(path)
+        if time.time() < _down_until.get(src, 0):
+            return _fallback(path, src)
         _set_progress(key, f"Fetching {key.replace('_', ' ')} (Earth effects)…")
         try:
             df = fetch(start, end)
-            df.to_parquet(path)
+            _parquet_atomic(df, path)
+            _down_until.pop(src, None)
             return df
         except Exception:
-            if path.exists():
-                return pd.read_parquet(path)
-            raise
+            _down_until[src] = time.time() + 300
+            return _fallback(path, src)
         finally:
             _set_progress(key, None)
 
@@ -240,6 +256,7 @@ def _ms(idx: pd.DatetimeIndex) -> list[int]:
 
 
 def effects(start: datetime, end: datetime, points: int = 1500) -> dict:
+    _used.stale = set()
     span = end - start
     long_range = span > timedelta(days=20)
     h = _hourly(start - timedelta(hours=3), end)
@@ -274,6 +291,8 @@ def effects(start: datetime, end: datetime, points: int = 1500) -> dict:
         "wind_res": "1-min" if wind is m else "hourly",
         "step_min": step,
         "protons_note": None,
+        "source_note": "NASA OMNI is not responding, so some data may be missing or old"
+                       if "omni" in _used.stale else None,
     }
     if long_range and end > SGPS_FROM and span > timedelta(days=200):
         out["protons_note"] = "zoom in to ≤ 200 days to load GOES-16+ proton data (2020 →)"
