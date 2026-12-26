@@ -158,7 +158,8 @@ def _cdaw() -> pd.DataFrame:
 def cdaw_list(start: datetime, end: datetime, min_width: int = 60) -> list[dict]:
     df = _cdaw()
     sub = df[(df["time"] >= start) & (df["time"] < end) & (df["width"] >= min_width)]
-    return [{"id": f"CDAW-{r.time:%Y%m%dT%H%M%S}", "time": r.time.isoformat(), "speed": r.speed,
+    return [{"id": f"CDAW-{r.time:%Y%m%dT%H%M%S}", "time": r.time.isoformat(),
+             "speed": None if pd.isna(r.speed) else int(r.speed),      # pandas turns missing speeds into NaN
              "type": "halo" if r.pa == "Halo" else None, "half_angle": r.width / 2, "width": r.width,
              "source": None, "ar": None, "flares": [], "arrival": None, "storm": None, "catalog": "CDAW"}
             for r in sub.itertuples()]
