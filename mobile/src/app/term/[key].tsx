@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Button } from '@/components/ui';
 import { useLoad } from '@/hooks/use-load';
@@ -10,11 +10,12 @@ import { colors, space, type } from '@/theme';
 
 export default function TermScreen() {
   const { key } = useLocalSearchParams<{ key: string }>();
+  const { height } = useWindowDimensions();
   const entry = glossary[key];
   const wiki = useLoad(`wiki-${key}`, async () => (entry?.wiki ? wikiIntro(entry.wiki) : null));
   if (!entry) return <Text style={[type.body, { padding: space.xl }]}>That term isn’t in the glossary.</Text>;
-  return (
-    <ScrollView contentContainerStyle={{ padding: space.xl, gap: space.l }}>
+  const page = (
+    <ScrollView style={isMac && { flexGrow: 0 }} contentContainerStyle={{ padding: space.xl, gap: space.l }}>
       <Text accessibilityRole="header" style={[type.title, { fontSize: 24 }]}>
         {entry.name}
       </Text>
@@ -35,5 +36,12 @@ export default function TermScreen() {
       </View>
       {isMac && <Button title="Done" onPress={() => router.back()} />}
     </ScrollView>
+  );
+  if (!isMac) return page;
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.6)' }]} />
+      <View style={{ width: '100%', maxWidth: 620, maxHeight: height * 0.85, borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.surface }}>{page}</View>
+    </View>
   );
 }

@@ -3,6 +3,7 @@ import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { isMac } from '@/lib/platform';
 import { colors } from '@/theme';
 
 const theme = {
@@ -22,7 +23,12 @@ export default function RootLayout() {
           <Stack.Screen name="about" options={{ title: 'About' }} />
           <Stack.Screen
             name="term/[key]"
-            options={{ title: '', presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.55, 1], headerShown: false, contentStyle: { backgroundColor: colors.surface } }}
+            options={
+              // Mouse clicks don't reliably reach buttons in a Mac form sheet, so the Mac screen draws its own pop-up.
+              isMac
+                ? { title: '', presentation: 'transparentModal', animation: 'fade', headerShown: false, contentStyle: { backgroundColor: 'transparent' } }
+                : { title: '', presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.55, 1], headerShown: false, contentStyle: { backgroundColor: colors.surface } }
+            }
           />
         </Stack>
       </ThemeProvider>

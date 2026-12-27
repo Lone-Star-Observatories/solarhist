@@ -51,22 +51,22 @@ os.makedirs(f'{HERE}/screenshots/iphone-6.3', exist_ok=True)
 for f in sorted(os.listdir(f'{HERE}/screenshots/iphone-6.9')):
     Image.open(f'{HERE}/screenshots/iphone-6.9/{f}').resize((1206, 2622), Image.LANCZOS).save(f'{HERE}/screenshots/iphone-6.3/{f}')
 
-# Mac: the wide layout, without the iPad status bar and corner marks, at 2880x1800.
+# Mac: whole windows captured at 3840x1984, set on 2880x1800.
+MAC_SHOTS = [('flare', 'See the Sun as the flare erupts'), ('now', 'Watch the Sun live in 9 views'),
+             ('corona', 'Look beyond the Sun’s edge'), ('flares', 'Browse the biggest flares since 1996'),
+             ('history', 'Trace 30 years of solar activity')]
+
 def make_mac(name, text, out, w=2880, h=1800):
     im = background(w, h); d = ImageDraw.Draw(im)
-    f = ImageFont.truetype(FONT, 104, index=0)
-    d.text((w / 2, 72), text.replace('\n', ' '), font=f, fill='white', anchor='ma')
-    shot = Image.open(f'{HERE}/raw/mac/{name}.png').convert('RGB')
-    shot = shot.crop((0, 62, shot.width, shot.height - 62))
-    sw = 2300; shot = shot.resize((sw, round(shot.height * sw / shot.width)), Image.LANCZOS)
-    y, x = 262, (w - sw) // 2
-    shot = shot.crop((0, 0, sw, h - y + 60))  # runs off the bottom edge
-    im.paste(Image.new('RGB', (sw + 8, shot.height + 8), (58, 60, 74)), (x - 4, y - 4), rounded((sw + 8, shot.height + 8), 30))
-    im.paste(shot, (x, y), rounded(shot.size, 26))
+    f = ImageFont.truetype(FONT, 112, index=0)
+    d.text((w / 2, 92), text, font=f, fill='white', anchor='ma')
+    shot = Image.open(f'{HERE}/raw/mac/{name}.png').convert('RGBA')
+    sw = 2700; shot = shot.resize((sw, round(shot.height * sw / shot.width)), Image.LANCZOS)
+    x, y = (w - sw) // 2, 300
+    im.paste(Image.new('RGB', (sw + 6, shot.height + 6), (58, 60, 74)), (x - 3, y - 3), rounded((sw + 6, shot.height + 6), 40))
+    flat = Image.new('RGB', shot.size, (13, 15, 22)); flat.paste(shot, (0, 0), shot)
+    im.paste(flat, (x, y), rounded(shot.size, 38))
     os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out)
 
-i = 0
-for name, text in SHOTS:
-    if name == 'globe': continue
-    i += 1
+for i, (name, text) in enumerate(MAC_SHOTS, 1):
     make_mac(name, text, f'{HERE}/screenshots/mac/{i}-{name}.png')
