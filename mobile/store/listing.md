@@ -1,6 +1,6 @@
 # Store listing
 
-**Name (30):** Solar X-ray History
+**Name (30):** Solar Weatherbug
 **Subtitle, iOS (30):** 30 years of solar flares
 **Short description, Android (80):** Explore every solar flare since 1996: X-ray curves, Sun images, effects on Earth
 **Category:** Education (secondary: Weather)
@@ -14,7 +14,7 @@
 
 See what the Sun is doing now, then travel back through thirty years of its X-ray output.
 
-Solar X-ray History turns the public record from NOAA's GOES satellites into a timeline you can drag and pinch, from three decades down to single minutes.
+Solar Weatherbug turns the public record from NOAA's GOES satellites into a timeline you can drag and pinch, from three decades down to single minutes.
 
 NOW
 • The current X-ray level and flare class

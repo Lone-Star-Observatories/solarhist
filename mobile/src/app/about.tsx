@@ -16,7 +16,7 @@ export default function About() {
   const [size, setSize] = useState(() => cacheSize());
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: space.l, gap: space.l }}>
-      <Card title="Solar X-ray History">
+      <Card title="Solar Weatherbug">
         <Text style={type.body}>
           Thirty years of the Sun’s X-ray output, measured by NOAA’s GOES weather satellites, with every flare and what it did at Earth.
         </Text>

@@ -1,4 +1,4 @@
-# Solar X-ray History, mobile
+# Solar Weatherbug, mobile
 
 The iOS and Android app (Expo SDK 58, Expo Router). It needs no server of its own: history comes from a static archive
 on GitHub Pages, and live readings and images come straight from NOAA and Helioviewer.
