@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
 import { FlareRow } from '@/components/flare-row';
+import { FlareTile, useWall } from '@/components/mac/flare-tile';
 import { Chips, Loading, Problem } from '@/components/ui';
 import { useLoad } from '@/hooks/use-load';
 import { DAY } from '@/lib/config';
 import { loadFlares, majorFlares } from '@/lib/data';
+import { isMac } from '@/lib/platform';
 import { space, type } from '@/theme';
 
 const THIS_YEAR = new Date().getUTCFullYear();
@@ -44,14 +46,26 @@ export default function Flares() {
     ?.filter((f) => f.flux >= floor * 0.999)
     .sort((a, b) => (order === 'time' ? b.peak - a.peak : b.flux - a.flux || b.peak - a.peak));
 
+  const wall = useWall();
+
   return (
     <FlatList
+      key={isMac ? `wall-${wall.across}` : 'list'}
+      numColumns={isMac ? wall.across : 1}
+      columnWrapperStyle={isMac ? { gap: space.m, paddingHorizontal: space.l, paddingBottom: space.l } : undefined}
       contentInsetAdjustmentBehavior="automatic"
       data={rows ?? []}
       keyExtractor={(f) => f.id}
-      renderItem={({ item, index }) => <FlareRow flare={item} rank={order === 'strength' ? index + 1 : undefined} inset={space.l} />}
+      renderItem={({ item, index }) =>
+        isMac ? (
+          <FlareTile flare={item} size={wall.size} />
+        ) : (
+          <FlareRow flare={item} rank={order === 'strength' ? index + 1 : undefined} inset={space.l} />
+        )
+      }
       contentContainerStyle={{ paddingVertical: space.l }}
-      initialNumToRender={14}
+      initialNumToRender={isMac ? 4 : 14}
+      windowSize={isMac ? 3 : undefined}
       ListHeaderComponent={
         <View style={{ gap: space.m, paddingHorizontal: space.l, paddingBottom: space.m }}>
           <Chips label="Year" options={YEARS} value={year} onChange={setYear} />

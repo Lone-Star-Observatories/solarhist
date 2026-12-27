@@ -11,9 +11,9 @@ import { classColors, colors, type } from '@/theme';
 
 export type Range = { start: number; end: number };
 
-const AXIS = 26;
-const TOP = 18;
-const BOTTOM = 22;
+export const AXIS = 26;
+export const TOP = 18;
+export const BOTTOM = 22;
 const MIN_SPAN = 30 * MIN;
 
 export function clampRange({ start, end }: Range): Range {

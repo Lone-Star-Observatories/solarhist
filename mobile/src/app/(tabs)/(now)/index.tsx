@@ -5,12 +5,14 @@ import { Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View 
 
 import { FlareRow } from '@/components/flare-row';
 import { FluxChart } from '@/components/flux-chart';
+import { MacNow } from '@/components/mac/mac-now';
 import { Card, Loading, Problem, Term } from '@/components/ui';
 import { useLoad } from '@/hooks/use-load';
 import { DAY, MIN } from '@/lib/config';
 import { currentKp, type FluxSeries, loadFlux, recentFlares, refreshIndex } from '@/lib/data';
 import { ago } from '@/lib/format';
 import { fluxToClass, G_NAMES, gScale, R_NAMES, rScale } from '@/lib/physics';
+import { isMac } from '@/lib/platform';
 import { closestImage, imageUrl, SENSORS } from '@/lib/sun-images';
 import { classColors, colors, kpColor, space, type } from '@/theme';
 
@@ -29,6 +31,10 @@ function summary(flux: number) {
 const NOW_SENSORS = SENSORS.filter((s) => ['aia171', 'suvi131', 'halpha'].includes(s.key));
 
 export default function Now() {
+  return isMac ? <MacNow /> : <PhoneNow />;
+}
+
+function PhoneNow() {
   const { width } = useWindowDimensions();
   const [pulled, setPulled] = useState(false);
   const flux = useLoad(

@@ -1,10 +1,11 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui';
 import { useLoad } from '@/hooks/use-load';
 import { glossary, wikiIntro } from '@/lib/glossary';
+import { isMac } from '@/lib/platform';
 import { colors, space, type } from '@/theme';
 
 export default function TermScreen() {
@@ -32,6 +33,7 @@ export default function TermScreen() {
         {wiki.data && <Button quiet title="Read on Wikipedia" onPress={() => WebBrowser.openBrowserAsync(wiki.data!.url)} />}
         {entry.source && <Button quiet title={entry.source.name} onPress={() => WebBrowser.openBrowserAsync(entry.source!.url)} />}
       </View>
+      {isMac && <Button title="Done" onPress={() => router.back()} />}
     </ScrollView>
   );
 }

@@ -8,11 +8,13 @@ import { Alert, Pressable, ScrollView, Switch, Text, useWindowDimensions, View }
 import { EarthStrips } from '@/components/earth-strips';
 import { FlareRow } from '@/components/flare-row';
 import { clampRange, FluxChart, type Range } from '@/components/flux-chart';
+import { Filmstrip } from '@/components/mac/filmstrip';
 import { Button, Card, Chips, Loading, Problem, Term } from '@/components/ui';
 import { useLoad } from '@/hooks/use-load';
 import { DAY, FIRST_DAY, HOUR, MIN } from '@/lib/config';
 import { loadEarth, loadFlares, loadFlux } from '@/lib/data';
 import { day, dayTime, duration } from '@/lib/format';
+import { isMac } from '@/lib/platform';
 import { classColors, colors, space, type } from '@/theme';
 
 const PRESETS = [
@@ -125,6 +127,7 @@ export default function History() {
             onFlare={(f) => router.push({ pathname: '/flare/[id]', params: { id: f.id } })}
           />
         )}
+        {isMac && <Filmstrip range={range} />}
         <Text style={type.small}>Drag to move through time, pinch to zoom, tap to read a value. Tap a marked flare for details.</Text>
         <View style={{ flexDirection: 'row', gap: space.s }}>
           <View style={{ flex: 1 }}>

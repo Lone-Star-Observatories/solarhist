@@ -37,7 +37,7 @@ export default function About() {
         <Text style={type.body}>Flare lists: NOAA SWPC. Recent lists are preliminary and can change.</Text>
         <Text style={type.body}>Solar wind, Kp and Dst: NASA OMNI, GFZ Potsdam and WDC Kyoto.</Text>
         <Text style={type.body}>Eruptions: NASA CCMC DONKI, and the SOHO/LASCO CDAW catalog before 2010.</Text>
-        <Text style={type.body}>Images: Helioviewer (ESA/NASA), from SDO, SOHO, STEREO, GOES and GONG.</Text>
+        <Text style={type.body}>Images: Helioviewer (ESA/NASA), from SDO, SOHO, STEREO, GOES and GONG. On Mac, live pictures come from NOAA SWPC.</Text>
         <Text style={type.body}>Flare positions: Heliophysics Event Knowledgebase. Term summaries: Wikipedia, CC BY-SA.</Text>
         {index.data && <Text style={type.small}>{`Archive updated ${dayTime(index.data.generated * MIN)} UTC.`}</Text>}
       </Card>
