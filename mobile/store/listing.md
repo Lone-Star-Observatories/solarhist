@@ -4,7 +4,7 @@
 **Subtitle, iOS (30):** 30 years of solar flares
 **Short description, Android (80):** Explore every solar flare since 1996: X-ray curves, Sun images, effects on Earth
 **Category:** Education (secondary: Weather)
-**Keywords, iOS (100):** space weather,GOES,sunspot,aurora,geomagnetic storm,CME,NOAA,astronomy,ham radio,Kp,corona
+**Keywords, iOS (100):** space weather,GOES,sunspot,aurora,geomagnetic storm,CME,NOAA,astronomy,ham radio,Kp,corona,X-ray
 **Support URL:** https://github.com/Lone-Star-Observatories/solarhist
 **Privacy policy:** https://lone-star-observatories.github.io/solarhist/privacy.html
 **Age rating:** 4+ / Everyone. No user content, no purchases, no ads.
@@ -30,7 +30,7 @@ FLARES
 • When the X-rays left the Sun and when they reached Earth
 • The energy that hit our planet, and where shortwave radio faded
 • Eruptions and the storms they caused
-• The Sun at that moment, from SDO, SOHO, STEREO and more, with the flare marked
+• The Sun at that moment, from SDO, SOHO, STEREO and more
 
 LEARN
 • Plain explanations of every term, with sources

@@ -16,7 +16,7 @@ export default function RootLayout() {
       <ThemeProvider value={theme}>
         <StatusBar style="light" />
         <Stack screenOptions={{ headerTintColor: colors.accent, headerTitleStyle: { color: colors.text }, headerBackButtonDisplayMode: 'minimal' }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ title: 'Back', headerShown: false }} />
           <Stack.Screen name="flare/[id]" options={{ title: 'Flare' }} />
           <Stack.Screen name="image" options={{ title: '' }} />
           <Stack.Screen name="about" options={{ title: 'About' }} />
