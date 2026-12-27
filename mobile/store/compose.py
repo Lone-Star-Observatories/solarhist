@@ -45,3 +45,8 @@ for name, text in SHOTS:
     if name == 'globe': continue
     i += 1
     make('ipad', name, text, 2064, 2752, f'{HERE}/screenshots/ipad-13/{i}-{name}.png', .90, 116, 44)
+
+# App Store Connect's main iPhone slot takes the 6.3-inch size.
+os.makedirs(f'{HERE}/screenshots/iphone-6.3', exist_ok=True)
+for f in sorted(os.listdir(f'{HERE}/screenshots/iphone-6.9')):
+    Image.open(f'{HERE}/screenshots/iphone-6.9/{f}').resize((1206, 2622), Image.LANCZOS).save(f'{HERE}/screenshots/iphone-6.3/{f}')
