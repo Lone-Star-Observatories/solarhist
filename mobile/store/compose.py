@@ -50,3 +50,23 @@ for name, text in SHOTS:
 os.makedirs(f'{HERE}/screenshots/iphone-6.3', exist_ok=True)
 for f in sorted(os.listdir(f'{HERE}/screenshots/iphone-6.9')):
     Image.open(f'{HERE}/screenshots/iphone-6.9/{f}').resize((1206, 2622), Image.LANCZOS).save(f'{HERE}/screenshots/iphone-6.3/{f}')
+
+# Mac: the wide layout, without the iPad status bar and corner marks, at 2880x1800.
+def make_mac(name, text, out, w=2880, h=1800):
+    im = background(w, h); d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(FONT, 104, index=0)
+    d.text((w / 2, 72), text.replace('\n', ' '), font=f, fill='white', anchor='ma')
+    shot = Image.open(f'{HERE}/raw/mac/{name}.png').convert('RGB')
+    shot = shot.crop((0, 62, shot.width, shot.height - 62))
+    sw = 2300; shot = shot.resize((sw, round(shot.height * sw / shot.width)), Image.LANCZOS)
+    y, x = 262, (w - sw) // 2
+    shot = shot.crop((0, 0, sw, h - y + 60))  # runs off the bottom edge
+    im.paste(Image.new('RGB', (sw + 8, shot.height + 8), (58, 60, 74)), (x - 4, y - 4), rounded((sw + 8, shot.height + 8), 30))
+    im.paste(shot, (x, y), rounded(shot.size, 26))
+    os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out)
+
+i = 0
+for name, text in SHOTS:
+    if name == 'globe': continue
+    i += 1
+    make_mac(name, text, f'{HERE}/screenshots/mac/{i}-{name}.png')
